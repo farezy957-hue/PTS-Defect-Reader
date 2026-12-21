@@ -7,6 +7,7 @@ import { tanggal } from '@/lib/format';
 import { LABEL_ROLE } from '@/lib/izin';
 import { cocok, useQuery } from '@/lib/search';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { useDialog } from '@/Components/Dialog';
 import { useState } from 'react';
 
 const WARNA = { super_admin: 'red', admin: 'blue', spv: 'green' };
@@ -85,8 +86,12 @@ export default function Index({ users }) {
 
     const tampil = users.filter((u) => cocok(q, u.name, u.email, LABEL_ROLE[u.role]));
 
-    const hapus = (u) => {
-        if (confirm(`Hapus akun ${u.name} (${u.email})?`)) router.delete(route('pengguna.destroy', u.id), { preserveScroll: true });
+    const { konfirmasi } = useDialog();
+
+    const hapus = async (u) => {
+        if (await konfirmasi({ judul: 'Hapus akun', pesan: `Hapus akun ${u.name} (${u.email})?`, bahaya: true, ok: 'Hapus' })) {
+            router.delete(route('pengguna.destroy', u.id), { preserveScroll: true });
+        }
     };
 
     return (

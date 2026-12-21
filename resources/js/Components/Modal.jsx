@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 // Struktur: header tetap di atas, isi form bisa di-scroll, tombol Simpan/Batal
 // (FormActions) menempel di bawah. Jadi form tidak terpotong di layar pendek.
-export default function Modal({ open, onClose, title, children }) {
+export default function Modal({ open, onClose, title, children, lebar = 'w-[min(720px,94vw)]' }) {
     const ref = useRef(null);
 
     useEffect(() => {
@@ -17,7 +17,7 @@ export default function Modal({ open, onClose, title, children }) {
             ref={ref}
             onClose={onClose}
             onClick={(e) => e.target === ref.current && onClose()}
-            className="m-auto max-h-[90vh] w-[min(720px,94vw)] flex-col overflow-hidden rounded-2xl border border-line bg-white p-0 text-ink shadow-2xl open:flex backdrop:bg-black/45"
+            className={`m-auto max-h-[90vh] ${lebar} flex-col overflow-hidden rounded-2xl border border-line bg-white p-0 text-ink shadow-2xl open:flex backdrop:bg-black/45`}
         >
             <div className="flex flex-none items-center justify-between gap-4 border-b border-line px-6 py-4">
                 <h2 className="text-lg font-bold text-[#0f2547]">{title}</h2>

@@ -47,7 +47,7 @@ class ImportController extends Controller
         $ditambah = 0;
         $dilewati = 0;
 
-        DB::transaction(function () use ($data, &$ditambah, &$dilewati) {
+        DB::transaction(function () use ($request, $data, &$ditambah, &$dilewati) {
             foreach ($data['rows'] as $i => $r) {
                 $tipe = self::TIPE[substr($r['pr'], 0, 4)] ?? null;
 
@@ -58,7 +58,7 @@ class ImportController extends Controller
                 }
 
                 $project = Project::where('name', trim($r['pn']))->first()
-                    ?? Project::create(['name' => trim($r['pn']), 'type' => $r['t']]);
+                    ?? Project::create(['name' => trim($r['pn']), 'type' => $r['t'], 'created_by' => $request->user()?->name]);
                        $project->budgetTypes()->firstOrCreate(['type' => $r['t']]);
 
                 $sub = $project->subProjects()
@@ -76,6 +76,7 @@ class ImportController extends Controller
                         'budget' => $r['nom'] ?? 0,
                         'warranty_kind' => ! empty($r['se']) ? (($r['sk'] ?? null) ?: 'Garansi') : null,
                         'warranty_end' => ($r['se'] ?? null) ?: null,
+                        'created_by' => $request->user()?->name,
                     ]);
                 }
 

@@ -110,7 +110,7 @@ function Form({ projectId, types, sub, onClose }) {
 
 export default function SubProjectFormModal({ open, onClose, projectId, types = ['CAPEX', 'OPEX'], sub }) {
     return (
-        <Modal open={open} onClose={onClose} title={sub ? 'Edit Sub Project' : 'Tambah Sub Project'}>
+        <Modal open={open} onClose={onClose} title={sub ? 'Edit Source of Fund' : 'Tambah Source of Fund'}>
             <Form projectId={projectId} types={types} sub={sub} onClose={onClose} />
         </Modal>
     );

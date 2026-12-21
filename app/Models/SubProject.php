@@ -8,7 +8,7 @@ class SubProject extends Model
 {
     protected $fillable = [
         'project_id', 'budget_type', 'kind', 'code', 'capex_no', 'cost_center',
-        'budget', 'usd_rate', 'warranty_kind', 'warranty_start', 'warranty_end',
+        'budget', 'usd_rate', 'warranty_kind', 'warranty_start', 'warranty_end', 'created_by',
     ];
 
     protected $casts = [

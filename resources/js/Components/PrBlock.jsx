@@ -32,7 +32,7 @@ function StatusItem({ status, terkunci, onUbah, bisaUbah = true }) {
             disabled={!bisaUbah}
             title="Ubah status item"
             aria-label="Status item"
-            className={`h-7 cursor-pointer rounded-full border py-0 pl-2.5 pr-7 text-[11px] font-bold focus:ring-2 focus:ring-acc/20 ${WARNA_SELECT[nilai]}`}
+            className={`h-7 w-40 cursor-pointer rounded-full border py-0 pl-2.5 pr-7 text-[11px] font-bold focus:ring-2 focus:ring-acc/20 ${WARNA_SELECT[nilai]}`}
         >
             {TAHAP.map((t, i) => (
                 <option key={t} value={t} disabled={terkunci && i < idx}>

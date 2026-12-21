@@ -5,6 +5,7 @@ use App\Http\Controllers\BudgetSwapController;
 use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\RiwayatController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\PurchaseRequestController;
 use App\Http\Controllers\SubProjectController;
@@ -44,6 +45,7 @@ Route::middleware(['auth', 'password.fresh'])->group(function () {
     Route::get('/pr-po', [MonitoringController::class, 'prpo'])->name('prpo.index');
     Route::get('/invoice-ses', [MonitoringController::class, 'invoice'])->name('invoice.index');
     Route::get('/lisensi', [MonitoringController::class, 'lisensi'])->name('lisensi.index');
+    Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat.index');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
 
 

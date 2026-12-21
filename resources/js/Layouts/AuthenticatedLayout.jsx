@@ -18,6 +18,7 @@ const MENU = [
     { label: 'PR & PO', name: 'prpo.index', match: 'prpo.*', d: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6' },
     { label: 'Invoice & SES', name: 'invoice.index', match: 'invoice.*', d: 'M4 4h16v16H4zM4 9h16M9 9v11' },
     { label: 'License & Warranty', name: 'lisensi.index', match: 'lisensi.*', d: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2' },
+    { label: 'Riwayat', name: 'riwayat.index', match: 'riwayat.*', d: 'M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2' },
 ];
 
 const MENU_PENGGUNA = { label: 'Pengguna', name: 'pengguna.index', match: 'pengguna.*', d: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8' };

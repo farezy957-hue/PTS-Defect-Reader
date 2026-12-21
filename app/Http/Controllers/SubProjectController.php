@@ -14,7 +14,7 @@ class SubProjectController extends Controller
 {
     public function store(Request $request, Project $project)
     {
-        $project->subProjects()->create($this->validated($request, $project->id));
+        $project->subProjects()->create($this->validated($request, $project->id) + ['created_by' => $request->user()?->name]);
 
         return back();
     }

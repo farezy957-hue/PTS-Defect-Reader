@@ -13,7 +13,7 @@ class MonitoringController extends Controller
     public function dashboard()
     {
         $projects = Project::with(['budgetTypes', 'subProjects.purchaseRequests.purchaseOrders'])
-            ->orderBy('id')
+            ->orderByDesc('id')
             ->get()
             ->map(function ($p) {
                 // Draft (nomor PR belum diisi) belum dihitung sebagai PR.

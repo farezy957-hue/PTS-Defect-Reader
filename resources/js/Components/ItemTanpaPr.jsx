@@ -202,7 +202,7 @@ export default function ItemTanpaPr({ sub, daftar, konteks, onEdit, onHapus, onT
                             + Item
                         </button>
                         <button
-                            className={`${dasar} border-acc bg-acc text-white hover:bg-acc disabled:cursor-not-allowed disabled:opacity-50`}
+                            className="min-h-[32px] rounded-md border border-acc bg-acc px-2.5 text-xs font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                             disabled={terpilih.length === 0}
                             onClick={() => setBuatModal(true)}
                             title={terpilih.length === 0 ? 'Centang item yang mau dijadikan PR' : undefined}

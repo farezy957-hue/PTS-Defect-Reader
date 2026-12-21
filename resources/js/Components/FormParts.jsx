@@ -37,8 +37,9 @@ export function Cek({ label, checked, onChange }) {
     );
 }
 
-export function FormActions({ onClose, processing, label = 'Simpan', disabled = false, atas = null, menempel = true }) {
-    // menempel=true: bar tetap di bawah layar saat digulir. menempel=false: ikut bergerak bersama isi form.
+export function FormActions({ onClose, processing, label = 'Simpan', disabled = false, atas = null, menempel = false }) {
+    // menempel=false (bawaan, seperti form Edit PR): bar ikut bergerak bersama isi form, di akhir form.
+    // menempel=true: bar tetap di bawah layar saat digulir.
     const kelas = menempel
         ? 'sticky bottom-0 z-10 -mx-6 -mb-5 mt-1 flex flex-col gap-2.5 border-t border-line bg-white px-6 py-3.5 sm:col-span-2'
         : 'mt-1 flex flex-col gap-2.5 border-t border-line pt-4 sm:col-span-2';
