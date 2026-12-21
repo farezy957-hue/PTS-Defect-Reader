@@ -2,7 +2,7 @@ import { fmt } from '@/lib/format';
 
 // Kotak merah "budget tidak cukup" + tombol Tambah anggaran.
 // kebutuhan = tambahan kebutuhan (IDR) dari form ini, sisa = sisa budget sub project saat ini (IDR).
-export default function PeringatanBudget({ kebutuhan, sisa, pesanServer, onTambah }) {
+export default function PeringatanBudget({ kebutuhan, sisa, pesanServer, onTambah, onAmbil, ambilAktif = true }) {
     const sisaPositif = Math.max(sisa, 0);
     const kurang = kebutuhan > 0 && kebutuhan > sisa ? kebutuhan - sisaPositif : 0;
 
@@ -26,14 +26,29 @@ export default function PeringatanBudget({ kebutuhan, sisa, pesanServer, onTamba
                     <b>{pesanServer}</b>
                 )}
             </span>
-            {onTambah && (
-                <button
-                    type="button"
-                    onClick={onTambah}
-                    className="min-h-[28px] shrink-0 rounded-md border border-red-ink/40 bg-white px-2.5 text-xs font-semibold text-red-ink hover:bg-red-soft"
-                >
-                    + Tambah anggaran
-                </button>
+            {(onTambah || (onAmbil && kurang > 0)) && (
+                <div className="flex shrink-0 flex-wrap gap-1.5">
+                    {onAmbil && kurang > 0 && (
+                        <button
+                            type="button"
+                            onClick={() => onAmbil(kurang)}
+                            disabled={!ambilAktif}
+                            title={ambilAktif ? undefined : 'Tidak ada source of fund lain bertipe sama yang punya sisa budget'}
+                            className="min-h-[28px] rounded-md border border-red-ink/40 bg-white px-2.5 text-xs font-semibold text-red-ink hover:bg-red-soft disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white"
+                        >
+                            Ambil dari project lain
+                        </button>
+                    )}
+                    {onTambah && (
+                        <button
+                            type="button"
+                            onClick={onTambah}
+                            className="min-h-[28px] rounded-md border border-red-ink/40 bg-white px-2.5 text-xs font-semibold text-red-ink hover:bg-red-soft"
+                        >
+                            + Tambah anggaran
+                        </button>
+                    )}
+                </div>
             )}
         </div>
     );

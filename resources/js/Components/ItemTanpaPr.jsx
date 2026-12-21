@@ -14,7 +14,7 @@ const awalanDari = (t) => (t || '').match(/\((\d+)\)/)?.[1] ?? '';
 const totalItem = (i) => Number(i.qty || 0) * Number(i.price || 0);
 
 // ---------- Form tambah item (tanpa data PR) ----------
-function FormItem({ subId, sub, onClose, onTambahAnggaran }) {
+function FormItem({ subId, sub, onClose, onTambahAnggaran, onSwapBudget, adaSumberBudget }) {
     const { data, setData, post, processing, errors } = useForm({
         mc: '',
         description: '',
@@ -76,7 +76,16 @@ function FormItem({ subId, sub, onClose, onTambahAnggaran }) {
                 processing={processing}
                 disabled={kelebihan}
                 menempel={false}
-                atas={<PeringatanBudget kebutuhan={tambahan} sisa={sisa} pesanServer={errors.budget} onTambah={onTambahAnggaran} />}
+                atas={
+                    <PeringatanBudget
+                        kebutuhan={tambahan}
+                        sisa={sisa}
+                        pesanServer={errors.budget}
+                        onTambah={onTambahAnggaran}
+                        onAmbil={onSwapBudget ? (k) => onSwapBudget(k) : undefined}
+                        ambilAktif={adaSumberBudget}
+                    />
+                }
             />
         </form>
     );
@@ -168,7 +177,7 @@ function FormBuatPr({ subId, terpilih, onClose, onSelesai }) {
 
 // ---------- Panel "Item belum ada PR" per sub project ----------
 // `daftar` = [{ item, pr }] item pada PR draft (tanpa nomor) milik sub project ini.
-export default function ItemTanpaPr({ sub, daftar, konteks, onEdit, onHapus, onTambahAnggaran }) {
+export default function ItemTanpaPr({ sub, daftar, konteks, onEdit, onHapus, onTambahAnggaran, onSwapBudget, adaSumberBudget }) {
     const { kelola } = useIzin();
     const [pilih, setPilih] = useState([]);
     const [itemModal, setItemModal] = useState(false);
@@ -262,7 +271,7 @@ export default function ItemTanpaPr({ sub, daftar, konteks, onEdit, onHapus, onT
 
             <Modal open={itemModal} onClose={() => setItemModal(false)} title="Tambah item">
                 {konteks && <div className="mb-4 rounded-lg bg-surface px-3 py-2 text-xs text-mut">{konteks}</div>}
-                <FormItem subId={sub.id} sub={sub} onClose={() => setItemModal(false)} onTambahAnggaran={onTambahAnggaran} />
+                <FormItem subId={sub.id} sub={sub} onClose={() => setItemModal(false)} onTambahAnggaran={onTambahAnggaran} onSwapBudget={onSwapBudget} adaSumberBudget={adaSumberBudget} />
             </Modal>
             <Modal open={buatModal} onClose={() => setBuatModal(false)} title="Buat PR dari item terpilih">
                 {konteks && <div className="mb-4 rounded-lg bg-surface px-3 py-2 text-xs text-mut">{konteks}</div>}

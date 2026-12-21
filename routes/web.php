@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\PasswordExpiredController;
+use App\Http\Controllers\BudgetSwapController;
 use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
@@ -79,6 +80,8 @@ Route::middleware(['auth', 'password.fresh'])->group(function () {
         Route::delete('/pr-item/{prItem}', [PurchaseRequestController::class, 'hapusItem'])->name('pritem.destroy');
         Route::post('/sub-project/{subProject}/anggaran', [SubProjectController::class, 'tambahAnggaran'])->name('subproject.anggaran');
         Route::delete('/anggaran/{addition}', [SubProjectController::class, 'hapusAnggaran'])->name('subproject.anggaran.destroy');
+        Route::post('/sub-project/{subProject}/swap-item', [BudgetSwapController::class, 'item'])->name('subproject.swap.item');
+        Route::post('/sub-project/{subProject}/swap-project', [BudgetSwapController::class, 'project'])->name('subproject.swap.project');
     });
 
     // Hanya Super Admin: kelola pengguna (tambah, ubah role, reset password, hapus).

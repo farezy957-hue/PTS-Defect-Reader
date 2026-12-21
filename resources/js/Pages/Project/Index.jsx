@@ -9,6 +9,7 @@ import PrFormModal from '@/Components/PrFormModal';
 import RiwayatReject from '@/Components/RiwayatReject';
 import ProjectFormModal from '@/Components/ProjectFormModal';
 import SubProjectFormModal from '@/Components/SubProjectFormModal';
+import PindahBudgetModal from '@/Components/PindahBudgetModal';
 import TambahAnggaranModal from '@/Components/TambahAnggaranModal';
 import TombolEkspor from '@/Components/TombolEkspor';
 import { fmt, persen, rupiah, tanggal } from '@/lib/format';
@@ -38,6 +39,7 @@ export default function Index({ projects }) {
     const [tipeModal, setTipeModal] = useState({ open: false, project: null });
     const [subModal, setSubModal] = useState({ open: false, projectId: null, sub: null });
     const [anggaranModal, setAnggaranModal] = useState({ open: false, sub: null });
+    const [swapModal, setSwapModal] = useState({ open: false, subId: null, tab: 'item', kurang: 0, hanyaProject: false });
     const [prModal, setPrModal] = useState({ open: false, subId: null, pr: null, konteks: '' });
     const [poModal, setPoModal] = useState({ open: false, pr: null, po: null, konteks: '' });
     // Awal dibuka: semua project tertutup detailnya (kecuali project yang dituju dari link PR & PO).
@@ -97,6 +99,14 @@ export default function Index({ projects }) {
     };
 
     const subDari = (id) => projects.flatMap((p) => p.sub_projects).find((s) => s.id === id);
+    // Sumber budget untuk swap: source of fund lain di project mana pun dengan tipe budget yang sama.
+    const sumberLain = (id) => {
+        const tipe = subDari(id)?.budget_type;
+        return projects.flatMap((p) =>
+            p.sub_projects.filter((s) => s.id !== id && s.budget_type === tipe).map((s) => ({ ...s, project_name: p.name })),
+        );
+    };
+    const adaSumber = (id) => sumberLain(id).some((s) => Number(s.budget || 0) - Number(s.komit || 0) >= 1);
 
     const gagal = (e) => alert(Object.values(e)[0]);
 
@@ -457,6 +467,15 @@ export default function Index({ projects }) {
                                                 <button
                                                     className={tombol}
                                                     onClick={() =>
+                                                        setSwapModal({ open: true, subId: s.id, tab: 'item', kurang: 0, hanyaProject: false })
+                                                    }
+                                                >
+                                                    Swap budget
+                                                </button>
+
+                                                <button
+                                                    className={tombol}
+                                                    onClick={() =>
                                                         setSubModal({ open: true, projectId: p.id, sub: s })
                                                     }
                                                 >
@@ -491,6 +510,8 @@ export default function Index({ projects }) {
                                                         onEdit={(pr) => setPrModal({ open: true, subId: s.id, pr, konteks: konteksSub })}
                                                         onHapus={(item) => ubahStatusItem(item, '__HAPUS__')}
                                                         onTambahAnggaran={() => setAnggaranModal({ open: true, sub: s })}
+                                                        onSwapBudget={(kurang) => setSwapModal({ open: true, subId: s.id, tab: 'project', kurang, hanyaProject: true })}
+                                                        adaSumberBudget={adaSumber(s.id)}
                                                     />
 
                                                     {s.purchase_requests.filter((x) => x.no).length === 0 && (
@@ -583,11 +604,22 @@ export default function Index({ projects }) {
                 sub={anggaranModal.sub}
                 onClose={() => setAnggaranModal({ open: false, sub: null })}
             />
+            <PindahBudgetModal
+                open={swapModal.open}
+                sub={swapModal.subId ? subDari(swapModal.subId) : null}
+                tab={swapModal.tab}
+                kurang={swapModal.kurang}
+                hanyaProject={swapModal.hanyaProject}
+                sumber={swapModal.subId ? sumberLain(swapModal.subId) : []}
+                onClose={() => setSwapModal({ open: false, subId: null, tab: 'item', kurang: 0, hanyaProject: false })}
+            />
             <PrFormModal
                 open={prModal.open}
                 subProjectId={prModal.subId}
                 sub={subDari(prModal.subId)}
                 onTambahAnggaran={() => setAnggaranModal({ open: true, sub: subDari(prModal.subId) })}
+                onSwapBudget={(kurang) => setSwapModal({ open: true, subId: prModal.subId, tab: 'project', kurang, hanyaProject: true })}
+                adaSumberBudget={prModal.subId ? adaSumber(prModal.subId) : false}
                 pr={prModal.pr}
                 konteks={prModal.konteks}
                 onClose={() => setPrModal({ open: false, subId: null, pr: null, konteks: '' })}

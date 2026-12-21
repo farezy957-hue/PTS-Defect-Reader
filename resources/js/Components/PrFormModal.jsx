@@ -20,7 +20,7 @@ const itemKosong = () => ({
 
 const totalItem = (it) => Number(it.qty || 0) * Number(it.price || 0);
 
-function Form({ subProjectId, sub, pr, onClose, onTambahAnggaran }) {
+function Form({ subProjectId, sub, pr, onClose, onTambahAnggaran, onSwapBudget, adaSumberBudget }) {
     const edit = !!pr;
     const { data, setData, post, patch, processing, errors } = useForm({
         no: pr?.no ?? '',
@@ -292,6 +292,8 @@ function Form({ subProjectId, sub, pr, onClose, onTambahAnggaran }) {
                         sisa={sisa}
                         pesanServer={errors.budget}
                         onTambah={sub ? onTambahAnggaran : undefined}
+                        onAmbil={sub && onSwapBudget ? (k) => onSwapBudget(k) : undefined}
+                        ambilAktif={adaSumberBudget}
                     />
                 }
             />
@@ -299,11 +301,11 @@ function Form({ subProjectId, sub, pr, onClose, onTambahAnggaran }) {
     );
 }
 
-export default function PrFormModal({ open, onClose, subProjectId, sub, pr, konteks, onTambahAnggaran }) {
+export default function PrFormModal({ open, onClose, subProjectId, sub, pr, konteks, onTambahAnggaran, onSwapBudget, adaSumberBudget }) {
     return (
         <Modal open={open} onClose={onClose} title={pr ? 'Edit PR' : 'PR baru'}>
             {konteks && <div className="mb-4 rounded-lg bg-surface px-3 py-2 text-xs text-mut">{konteks}</div>}
-            <Form subProjectId={subProjectId} sub={sub} pr={pr} onClose={onClose} onTambahAnggaran={onTambahAnggaran} />
+            <Form subProjectId={subProjectId} sub={sub} pr={pr} onClose={onClose} onTambahAnggaran={onTambahAnggaran} onSwapBudget={onSwapBudget} adaSumberBudget={adaSumberBudget} />
         </Modal>
     );
 }
