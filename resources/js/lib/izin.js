@@ -3,7 +3,7 @@ import { usePage } from '@inertiajs/react';
 export const LABEL_ROLE = {
     super_admin: 'Super Admin',
     admin: 'Admin',
-    spv: 'Manager',
+    manager: 'Manager',
 };
 
 // Hak akses dari server (HandleInertiaRequests). kelola = boleh tambah/ubah/hapus data.

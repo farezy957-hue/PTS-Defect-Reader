@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\PrItemBudgetSwapLine;
 use App\Models\Project;
 use App\Models\SubProject;
-use App\Models\SubProjectBudgetTransfer;
 use App\Support\BudgetSummary;
 use Inertia\Inertia;
 
@@ -29,18 +27,6 @@ class RiwayatController extends Controller
     // Tiap baris membawa `detail` untuk popup saat baris diklik.
     public function index()
     {
-        $swapItem = PrItemBudgetSwapLine::query()
-            ->selectRaw('sub_project_id, count(distinct swap_ref) as n')
-            ->groupBy('sub_project_id')
-            ->pluck('n', 'sub_project_id');
-
-        $transfer = collect();
-        foreach (SubProjectBudgetTransfer::all() as $t) {
-            foreach ([$t->from_sub_project_id, $t->to_sub_project_id] as $id) {
-                $transfer[$id] = ($transfer[$id] ?? 0) + 1;
-            }
-        }
-
         $projects = Project::with(['budgetTypes', 'subProjects.project', 'subProjects.purchaseRequests.purchaseOrders', 'subProjects.budgetAdditions'])->get();
         $rows = collect();
 
@@ -63,7 +49,7 @@ class RiwayatController extends Controller
                     'jumlah_pr' => $p->subProjects->sum(fn ($s) => $s->purchaseRequests->count()),
                     'jumlah_po' => $p->subProjects->sum(fn ($s) => $s->purchaseRequests->sum(fn ($pr) => $pr->purchaseOrders->count())),
                     'diubah' => $p->updated_at,
-                    'subs' => $p->subProjects->sortBy('id')->map(fn ($s) => [
+                    'subs' => $p->subProjects->sortByDesc('id')->map(fn ($s) => [
                         'nama' => trim($s->kind.' '.$s->code),
                         'tipe' => $s->budget_type,
                         'budget' => (float) $s->budget,
@@ -95,8 +81,6 @@ class RiwayatController extends Controller
                         'usd_rate' => $s->usd_rate ? (float) $s->usd_rate : null,
                         'tambahan' => (float) $s->budgetAdditions->sum('amount'),
                         'jumlah_tambahan' => $s->budgetAdditions->count(),
-                        'swap_item' => (int) ($swapItem[$s->id] ?? 0),
-                        'swap_project' => (int) ($transfer[$s->id] ?? 0),
                         'jumlah_pr' => $s->purchaseRequests->count(),
                         'jumlah_po' => $s->purchaseRequests->sum(fn ($pr) => $pr->purchaseOrders->count()),
                         'warranty_kind' => $s->warranty_kind,

@@ -1,8 +1,9 @@
 import Badge from '@/Components/Badge';
+import { useDialog } from '@/Components/Dialog';
 import { Field, FormActions, Section, input } from '@/Components/FormParts';
 import Modal from '@/Components/Modal';
 import MoneyInput from '@/Components/MoneyInput';
-import PeringatanBudget, { hitungKebutuhan } from '@/Components/PeringatanBudget';
+import PeringatanBudget, { hitungKebutuhan, lanjutJikaMelebihi } from '@/Components/PeringatanBudget';
 import { CURRENCIES, PR_TYPES, daftarDokumen } from '@/lib/docs';
 import { fmt } from '@/lib/format';
 import { useIzin } from '@/lib/izin';
@@ -14,7 +15,8 @@ const awalanDari = (t) => (t || '').match(/\((\d+)\)/)?.[1] ?? '';
 const totalItem = (i) => Number(i.qty || 0) * Number(i.price || 0);
 
 // ---------- Form tambah item (tanpa data PR) ----------
-function FormItem({ subId, sub, onClose, onTambahAnggaran, onSwapBudget, adaSumberBudget }) {
+function FormItem({ subId, sub, onClose }) {
+    const { konfirmasi } = useDialog();
     const { data, setData, post, processing, errors } = useForm({
         mc: '',
         description: '',
@@ -28,12 +30,12 @@ function FormItem({ subId, sub, onClose, onTambahAnggaran, onSwapBudget, adaSumb
 
     const tambahan = hitungKebutuhan([data], sub.usd_rate);
     const sisa = Number(sub.budget) - Number(sub.komit ?? 0);
-    const kelebihan = tambahan > 0 && tambahan > sisa;
 
     return (
         <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
                 e.preventDefault();
+                if (!(await lanjutJikaMelebihi(konfirmasi, tambahan, sisa))) return;
                 post(route('pritem.store', subId), { preserveScroll: true, onSuccess: onClose });
             }}
             className="grid gap-4 sm:grid-cols-2"
@@ -74,16 +76,12 @@ function FormItem({ subId, sub, onClose, onTambahAnggaran, onSwapBudget, adaSumb
             <FormActions
                 onClose={onClose}
                 processing={processing}
-                disabled={kelebihan}
                 menempel={false}
                 atas={
                     <PeringatanBudget
                         kebutuhan={tambahan}
                         sisa={sisa}
                         pesanServer={errors.budget}
-                        onTambah={onTambahAnggaran}
-                        onAmbil={onSwapBudget ? (k) => onSwapBudget(k) : undefined}
-                        ambilAktif={adaSumberBudget}
                     />
                 }
             />
@@ -177,7 +175,7 @@ function FormBuatPr({ subId, terpilih, onClose, onSelesai }) {
 
 // ---------- Panel "Item belum ada PR" per sub project ----------
 // `daftar` = [{ item, pr }] item pada PR draft (tanpa nomor) milik sub project ini.
-export default function ItemTanpaPr({ sub, daftar, konteks, onEdit, onHapus, onTambahAnggaran, onSwapBudget, adaSumberBudget }) {
+export default function ItemTanpaPr({ sub, daftar, konteks, onEdit, onHapus }) {
     const { kelola } = useIzin();
     const [pilih, setPilih] = useState([]);
     const [itemModal, setItemModal] = useState(false);
@@ -269,9 +267,9 @@ export default function ItemTanpaPr({ sub, daftar, konteks, onEdit, onHapus, onT
                 </div>
             )}
 
-            <Modal open={itemModal} onClose={() => setItemModal(false)} title="Tambah item">
+            <Modal open={itemModal} onClose={() => setItemModal(false)} title="Tambah Item Belum Ada PR">
                 {konteks && <div className="mb-4 rounded-lg bg-surface px-3 py-2 text-xs text-mut">{konteks}</div>}
-                <FormItem subId={sub.id} sub={sub} onClose={() => setItemModal(false)} onTambahAnggaran={onTambahAnggaran} onSwapBudget={onSwapBudget} adaSumberBudget={adaSumberBudget} />
+                <FormItem subId={sub.id} sub={sub} onClose={() => setItemModal(false)} />
             </Modal>
             <Modal open={buatModal} onClose={() => setBuatModal(false)} title="Buat PR dari item terpilih">
                 {konteks && <div className="mb-4 rounded-lg bg-surface px-3 py-2 text-xs text-mut">{konteks}</div>}

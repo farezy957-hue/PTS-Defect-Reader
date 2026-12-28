@@ -7,6 +7,44 @@ use App\Models\SubProject;
 class BudgetSwap
 {
     /**
+     * Actual PO per item untuk satu PR (IDR): actual PO dibagi ke item-itemnya sebanding estimasi.
+     * Mengembalikan [actual per id item, total actual PO yang tidak punya item].
+     * PR harus sudah memuat purchaseOrders.items.
+     *
+     * @return array{0: array<int, float>, 1: float}
+     */
+    public static function actualPerItem($pr, float $rate): array
+    {
+        $idr = fn ($jumlah, $cur) => $cur === 'USD' ? (float) $jumlah * $rate : (float) $jumlah;
+        $actualItem = [];
+        $tanpaItem = 0.0;
+
+        foreach ($pr->purchaseOrders as $po) {
+            $items = $po->items;
+            $actual = $idr($po->actual_amount, $po->currency);
+
+            if ($items->isEmpty()) {
+                $tanpaItem += $actual;
+
+                continue;
+            }
+
+            $est = [];
+            foreach ($items as $i) {
+                $est[$i->id] = $idr((float) $i->qty * (float) $i->price, $i->currency);
+            }
+            $jumlah = array_sum($est);
+
+            foreach ($items as $i) {
+                $bagian = $jumlah > 0 ? $actual * $est[$i->id] / $jumlah : $actual / $items->count();
+                $actualItem[$i->id] = ($actualItem[$i->id] ?? 0.0) + $bagian;
+            }
+        }
+
+        return [$actualItem, $tanpaItem];
+    }
+
+    /**
      * Posisi tiap item (non-REJECTED) sebuah source of fund, dalam IDR:
      *  - estimasi = qty x harga
      *  - item yang sudah ber-PO: actual PO dibagi ke item-itemnya sebanding estimasi

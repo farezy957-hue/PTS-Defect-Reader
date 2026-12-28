@@ -24,7 +24,7 @@ class SubProject extends Model
     }
         public function purchaseRequests()
     {
-        return $this->hasMany(PurchaseRequest::class);
+        return $this->hasMany(PurchaseRequest::class)->orderByDesc('id');
     }
 
     public function budgetAdditions()

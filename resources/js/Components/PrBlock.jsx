@@ -173,7 +173,7 @@ export default function PrBlock({ pr, sub, onAddPo, onEditPr, onDeletePr, onEdit
 
     const namaPo = (po) =>
         po.items.map((i) => i.description).filter(Boolean).join(' / ') ||
-        pr.items[0]?.description ||
+        pr.items.at(-1)?.description ||
         pr.description ||
         `PO ${po.po_no}`;
 
@@ -194,7 +194,7 @@ export default function PrBlock({ pr, sub, onAddPo, onEditPr, onDeletePr, onEdit
                         )}
                         {ditolak > 0 && <Badge warna="red">{ditolak} item rejected</Badge>}
                         <span className="text-ink">
-                            {pr.description || pr.items[0]?.description || 'Tanpa deskripsi'}
+                            {pr.description || pr.items.at(-1)?.description || 'Tanpa deskripsi'}
                         </span>
                     </div>
                     <div className="mt-1 text-xs text-mut">

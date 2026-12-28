@@ -10,7 +10,7 @@ class Project extends Model
 
     public function subProjects()
     {
-        return $this->hasMany(SubProject::class);
+        return $this->hasMany(SubProject::class)->orderByDesc('id');
     }
 
         public function budgetTypes()

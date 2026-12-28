@@ -19,9 +19,9 @@ class User extends Authenticatable
 
     public const SUPER_ADMIN = 'super_admin';
     public const ADMIN = 'admin';
-    public const SPV = 'spv';
+    public const MANAGER = 'manager';
 
-    public const ROLES = [self::SUPER_ADMIN, self::ADMIN, self::SPV];
+    public const ROLES = [self::SUPER_ADMIN, self::ADMIN, self::MANAGER];
 
     /** Password berlaku 30 hari; peringatan muncul 7 hari sebelum habis. */
     public const PASSWORD_MAX_DAYS = 30;

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
-use App\Models\PrItemBudgetSwapLine;
 use App\Models\SubProjectBudgetTransfer;
 use App\Support\BudgetSummary;
 use Illuminate\Http\Request;
@@ -13,61 +12,8 @@ class ProjectController extends Controller
 {
     private const URUTAN_TIPE = ['CAPEX', 'OPEX'];
 
-    // Riwayat swap budget per source of fund (id sub project => daftar, terbaru dulu):
-    //  - 'item'   : swap antar item dalam satu source of fund (beberapa baris dengan swap_ref sama)
-    //  - 'project': budget ditarik dari / diberikan ke source of fund lain
-    private function riwayatSwap(): array
-    {
-        $peta = [];
-
-        PrItemBudgetSwapLine::orderBy('id')->get()->groupBy('swap_ref')->each(function ($baris) use (&$peta) {
-            $f = $baris->first();
-            $peta[$f->sub_project_id][] = [
-                'tipe' => 'item',
-                'key' => 'i-'.$f->swap_ref,
-                'waktu' => $f->created_at,
-                'oleh' => $f->taken_by,
-                'catatan' => $f->note,
-                'total' => (float) $baris->where('arah', '+')->sum(fn ($l) => (float) $l->amount_idr),
-                'baris' => $baris->map(fn ($l) => [
-                    'label' => $l->item_label,
-                    'arah' => $l->arah,
-                    'currency' => $l->currency,
-                    'amount' => (float) $l->amount_idr,
-                    'harga_sebelum' => (float) $l->price_before,
-                    'harga_sesudah' => (float) $l->price_after,
-                ])->values()->all(),
-            ];
-        });
-
-        $nama = fn ($s) => $s ? trim(($s->project?->name ?? '').' · '.$s->kind.' '.$s->code, ' ·') : '-';
-
-        SubProjectBudgetTransfer::with('dari.project', 'ke.project')->orderBy('id')->get()->each(function ($t) use (&$peta, $nama) {
-            $dasar = [
-                'tipe' => 'project',
-                'waktu' => $t->created_at,
-                'oleh' => $t->taken_by,
-                'catatan' => $t->note,
-                'amount' => (float) $t->amount,
-                'dari' => $nama($t->dari),
-                'ke' => $nama($t->ke),
-            ];
-            $peta[$t->from_sub_project_id][] = $dasar + ['key' => 'p-'.$t->id.'-k', 'arah' => 'keluar'];
-            $peta[$t->to_sub_project_id][] = $dasar + ['key' => 'p-'.$t->id.'-m', 'arah' => 'masuk'];
-        });
-
-        foreach ($peta as $id => $daftar) {
-            usort($daftar, fn ($a, $b) => [$b['waktu'], $b['key']] <=> [$a['waktu'], $a['key']]);
-            $peta[$id] = $daftar;
-        }
-
-        return $peta;
-    }
-
     public function index()
     {
-        $riwayatSwap = $this->riwayatSwap();
-
         $projects = Project::with([
             'budgetTypes',
             'subProjects.budgetAdditions',
@@ -77,8 +23,11 @@ class ProjectController extends Controller
             ->latest()
             ->get();
 
+        $riwayatSwap = $this->riwayatSwap($projects);
+
         foreach ($projects as $p) {
             foreach ($p->subProjects as $s) {
+                $s->setAttribute('riwayat_swap', $riwayatSwap[$s->id] ?? []);
                 $actual = 0;
                 $rate = (float) ($s->usd_rate ?: 15500);
 
@@ -91,7 +40,6 @@ class ProjectController extends Controller
                 }
 
                 $s->setAttribute('actual', $actual);
-                $s->setAttribute('riwayat_swap', $riwayatSwap[$s->id] ?? []);
                 // Budget yang sudah terikat (actual PO + estimasi item PR yang belum ber-PO), untuk cek sisa budget di form.
                 $s->setAttribute('komit', BudgetSummary::komitSub($s));
             }
@@ -118,6 +66,57 @@ class ProjectController extends Controller
         }
 
         return Inertia::render('Project/Index', ['projects' => $projects]);
+    }
+
+    // Riwayat swap budget per source of fund: budget yang masuk dari / keluar ke source of fund lain.
+    // Hasil: [id source of fund => [entri terbaru dulu]].
+    private function riwayatSwap($projects): array
+    {
+        $nama = [];
+        foreach ($projects as $p) {
+            foreach ($p->subProjects as $s) {
+                $nama[$s->id] = [
+                    'label' => trim($s->kind.' '.$s->code),
+                    'project' => $p->name,
+                    'project_id' => $p->id,
+                    'kind' => $s->kind,
+                ];
+            }
+        }
+
+        $hasil = [];
+
+        $transfer = SubProjectBudgetTransfer::query()
+            ->whereIn('from_sub_project_id', array_keys($nama))
+            ->orWhereIn('to_sub_project_id', array_keys($nama))
+            ->orderByDesc('id')
+            ->get();
+
+        foreach ($transfer as $t) {
+            $dari = $nama[$t->from_sub_project_id] ?? null;
+            $ke = $nama[$t->to_sub_project_id] ?? null;
+
+            $entri = fn (string $arah, ?array $lawan, ?array $diri) => [
+                'key' => $t->id.'-'.$arah,
+                'arah' => $arah,
+                'jalur' => $lawan && $diri && $lawan['project_id'] === $diri['project_id'] ? 'jenis' : 'project',
+                'lawan' => $lawan ? $lawan['label'] : '(sudah dihapus)',
+                'lawan_project' => $lawan['project'] ?? null,
+                'amount' => (float) $t->amount,
+                'catatan' => $t->note,
+                'oleh' => $t->taken_by,
+                'waktu' => $t->created_at,
+            ];
+
+            if ($ke) {
+                $hasil[$t->to_sub_project_id][] = $entri('masuk', $dari, $ke);
+            }
+            if ($dari) {
+                $hasil[$t->from_sub_project_id][] = $entri('keluar', $ke, $dari);
+            }
+        }
+
+        return $hasil;
     }
 
     public function store(Request $request)

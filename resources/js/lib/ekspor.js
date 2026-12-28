@@ -88,7 +88,7 @@ export function buatXlsx({ judul, sheet = 'Data', kolom, rows }) {
 
     // baris 1: judul, baris 2: waktu ekspor, baris 3 kosong, baris 4: header
     baris.push(`<row r="1"><c r="A1" t="inlineStr" s="3"><is><t>${xml(judul)}</t></is></c></row>`);
-    baris.push(`<row r="2"><c r="A2" t="inlineStr"><is><t>Diekspor: ${xml(tgl)}</t></is></c></row>`);
+    baris.push(`<row r="2"><c r="A2" t="inlineStr"><is><t>Diunduh: ${xml(tgl)}</t></is></c></row>`);
 
     baris.push(
         `<row r="4">${kolom

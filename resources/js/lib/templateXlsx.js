@@ -149,7 +149,7 @@ function sheetPetunjuk() {
         '2. Jangan mengubah judul atau urutan kolom di baris pertama.',
         '3. Kolom bertanda dropdown: klik sel lalu pilih dari daftar.',
         '4. Setelah selesai: File → Save As → pilih "CSV UTF-8 (Comma delimited) (*.csv)".',
-        '5. Di aplikasi: Project & Anggaran → Ekspor / Impor → Import CSV → pilih file CSV tadi.',
+        '5. Di aplikasi: Project & Anggaran → Unduh / Impor → Import CSV → pilih file CSV tadi.',
     ].forEach((t) => tambah(sel(`A${r}`, t, 0)));
 
     r += 1;

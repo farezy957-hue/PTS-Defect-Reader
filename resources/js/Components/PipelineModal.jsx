@@ -136,7 +136,7 @@ export default function PipelineModal({ open, onClose, chips = [], judul = '', r
                         disabled={tampil.length === 0}
                         className="min-h-[36px] rounded-lg border border-line bg-white px-3 text-[13px] font-medium hover:bg-surface disabled:opacity-50"
                     >
-                        ⬇ Export
+                        ⬇ Unduh
                     </button>
                     <span className="rounded-lg border border-line bg-surface px-3 py-2 text-xs text-mut">
                         {tampil.length} records

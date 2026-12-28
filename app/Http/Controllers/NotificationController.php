@@ -205,6 +205,6 @@ class NotificationController extends Controller
         $pr = $po->purchaseRequest;
 
         return $po->items->pluck('description')->filter()->implode(' / ')
-            ?: ($pr->items->first()?->description ?: ($pr->description ?: 'PO '.$po->po_no));
+            ?: ($pr->items->last()?->description ?: ($pr->description ?: 'PO '.$po->po_no));
     }
 }

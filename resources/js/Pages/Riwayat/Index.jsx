@@ -101,8 +101,6 @@ function detailBaris(r) {
                 isi: [
                     ['Jumlah PR', d.jumlah_pr],
                     ['Jumlah PO', d.jumlah_po],
-                    ['Swap antar item', `${d.swap_item}x`],
-                    ['Budget masuk/keluar (antar source of fund)', `${d.swap_project}x`],
                 ],
             },
             ...(d.warranty_kind || d.warranty_end

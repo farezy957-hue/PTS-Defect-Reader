@@ -21,8 +21,6 @@ class PurchaseRequestController extends Controller
         $data = $this->validated($request);
         $items = Arr::pull($data, 'items');
 
-        $this->pastikanBudgetCukup($subProject, $this->estimasiItem($items, $subProject));
-
         $pr = $subProject->purchaseRequests()->create($data);
         $this->syncItems($pr, $items);
 
@@ -41,8 +39,6 @@ class PurchaseRequestController extends Controller
             'currency' => ['required', 'string', 'size:3'],
             'remark' => ['nullable', 'string'],
         ]);
-
-        $this->pastikanBudgetCukup($subProject, $this->estimasiItem([$data], $subProject));
 
         $draft = $subProject->purchaseRequests()->whereNull('no')->orderBy('id')->first()
             ?? $subProject->purchaseRequests()->create([]);
@@ -105,12 +101,6 @@ class PurchaseRequestController extends Controller
     {
         $data = $this->validated($request, $purchaseRequest);
         $items = Arr::pull($data, 'items');
-
-        $this->pastikanBudgetCukup(
-            $purchaseRequest->subProject,
-            $this->estimasiItem($items, $purchaseRequest->subProject, $purchaseRequest),
-            $purchaseRequest,
-        );
 
         $purchaseRequest->update($data);
         $this->syncItems($purchaseRequest, $items);
@@ -188,50 +178,6 @@ class PurchaseRequestController extends Controller
         if ($statusBaru !== 'APPROVED' && $item->status === 'APPROVED' && $item->purchaseOrders()->exists()) {
             throw ValidationException::withMessages([
                 $key => 'Item ini sudah dipakai PO, statusnya tidak bisa diturunkan. Hapus PO-nya dulu.',
-            ]);
-        }
-    }
-
-    // Estimasi (IDR) item yang dikirim form. Item REJECTED dan item yang sudah dipakai PO tidak dihitung.
-    private function estimasiItem(array $items, SubProject $sub, ?PurchaseRequest $pr = null): float
-    {
-        $rate = (float) ($sub->usd_rate ?: 15500);
-        $dipakaiPo = $pr
-            ? $pr->purchaseOrders()->with('items')->get()->flatMap(fn ($po) => $po->items->pluck('id'))->all()
-            : [];
-        $total = 0.0;
-
-        foreach ($items as $row) {
-            if (($row['status'] ?? null) === 'REJECTED') {
-                continue;
-            }
-            if (! empty($row['id']) && in_array((int) $row['id'], $dipakaiPo, true)) {
-                continue;
-            }
-
-            $nilai = (float) ($row['qty'] ?? 0) * (float) ($row['price'] ?? 0);
-            $total += ($row['currency'] ?? 'IDR') === 'USD' ? $nilai * $rate : $nilai;
-        }
-
-        return $total;
-    }
-
-    // Tolak kalau penambahan membuat kebutuhan melebihi budget sub project.
-    private function pastikanBudgetCukup(SubProject $sub, float $estimasiBaru, ?PurchaseRequest $pr = null): void
-    {
-        $dasar = BudgetSummary::komitSub($sub, $pr?->id);
-        $sesudah = $dasar + $estimasiBaru;
-        $sebelum = $pr ? BudgetSummary::komitSub($sub) : $dasar;
-        $budget = (float) $sub->budget;
-
-        // Hanya diblokir kalau melebihi budget DAN kebutuhannya bertambah (PR lama yang sudah kelebihan tetap boleh diedit/dikurangi).
-        if ($sesudah > $budget + 0.005 && $sesudah > $sebelum + 0.005) {
-            $sisa = max($budget - $dasar, 0);
-            $fmt = fn ($n) => 'Rp '.number_format($n, 0, '.', ',');
-
-            throw ValidationException::withMessages([
-                'budget' => 'Budget tidak cukup. Sisa budget '.$fmt($sisa).', kebutuhan baru '.$fmt($estimasiBaru)
-                    .', kurang '.$fmt($estimasiBaru - $sisa).'. Tambah anggaran dulu.',
             ]);
         }
     }

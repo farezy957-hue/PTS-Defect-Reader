@@ -14,7 +14,7 @@ class RoleUserSeeder extends Seeder
         $akun = [
             ['name' => 'Super Admin', 'email' => 'superadmin@ptsi.test', 'password' => 'SuperAdmin#2026', 'role' => User::SUPER_ADMIN],
             ['name' => 'Admin', 'email' => 'admin@ptsi.test', 'password' => 'Admin#2026', 'role' => User::ADMIN],
-            ['name' => 'Supervisor', 'email' => 'spv@ptsi.test', 'password' => 'Spv#2026', 'role' => User::SPV],
+            ['name' => 'Manager', 'email' => 'spv@ptsi.test', 'password' => 'Spv#2026', 'role' => User::MANAGER],
         ];
 
         foreach ($akun as $a) {

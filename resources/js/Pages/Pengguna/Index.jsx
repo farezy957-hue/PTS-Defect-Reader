@@ -10,11 +10,11 @@ import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useDialog } from '@/Components/Dialog';
 import { useState } from 'react';
 
-const WARNA = { super_admin: 'red', admin: 'blue', spv: 'green' };
+const WARNA = { super_admin: 'red', admin: 'blue', manager: 'green' };
 const KETERANGAN = {
     super_admin: 'Kelola pengguna & password, kelola project/anggaran, lihat semua modul.',
     admin: 'Kelola project/anggaran (tambah, ubah, hapus), lihat semua modul.',
-    spv: 'Hanya lihat semua modul dan mencari data.',
+    manager: 'Hanya lihat semua modul dan mencari data.',
 };
 
 const tombol = 'min-h-[32px] rounded-lg border border-line bg-white px-3 text-[13px] font-medium hover:bg-surface';
@@ -25,7 +25,7 @@ function FormPengguna({ user, onClose }) {
     const { data, setData, post, patch, processing, errors } = useForm({
         name: user?.name ?? '',
         email: user?.email ?? '',
-        role: user?.role ?? 'spv',
+        role: user?.role ?? 'manager',
         password: '',
     });
     const set = (k) => (e) => setData(k, e.target.value);

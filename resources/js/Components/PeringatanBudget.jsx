@@ -1,8 +1,8 @@
 import { fmt } from '@/lib/format';
 
-// Kotak merah "budget tidak cukup" + tombol Tambah anggaran.
+// Kotak peringatan (kuning) "melebihi budget". Hanya peringatan: form tetap bisa disimpan, sisa budget jadi minus.
 // kebutuhan = tambahan kebutuhan (IDR) dari form ini, sisa = sisa budget sub project saat ini (IDR).
-export default function PeringatanBudget({ kebutuhan, sisa, pesanServer, onTambah, onAmbil, ambilAktif = true }) {
+export default function PeringatanBudget({ kebutuhan, sisa, pesanServer }) {
     const sisaPositif = Math.max(sisa, 0);
     const kurang = kebutuhan > 0 && kebutuhan > sisa ? kebutuhan - sisaPositif : 0;
 
@@ -10,48 +10,42 @@ export default function PeringatanBudget({ kebutuhan, sisa, pesanServer, onTamba
 
     return (
         <div
-            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-lg border border-red-ink/30 bg-red-soft px-3 py-1.5 text-[13px] text-red-ink"
+            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-lg border border-amber-ink/30 bg-amber-soft px-3 py-1.5 text-[13px] text-amber-ink"
             role="alert"
         >
             <span className="min-w-0">
                 {kurang > 0 ? (
                     <>
-                        <b>Budget kurang Rp {fmt(kurang)}</b>
-                        <span className="text-red-ink/80">
+                        <b>Peringatan: melebihi budget Rp {fmt(kurang)}</b>
+                        <span className="text-amber-ink/80">
                             {' '}
-                            · sisa Rp {fmt(sisaPositif)} · kebutuhan Rp {fmt(kebutuhan)}
+                            · sisa Rp {fmt(sisaPositif)} · kebutuhan Rp {fmt(kebutuhan)} · saat disimpan akan ditanya dulu, mau tetap lanjut atau tidak
                         </span>
                     </>
                 ) : (
                     <b>{pesanServer}</b>
                 )}
             </span>
-            {(onTambah || (onAmbil && kurang > 0)) && (
-                <div className="flex shrink-0 flex-wrap gap-1.5">
-                    {onAmbil && kurang > 0 && (
-                        <button
-                            type="button"
-                            onClick={() => onAmbil(kurang)}
-                            disabled={!ambilAktif}
-                            title={ambilAktif ? undefined : 'Tidak ada source of fund lain bertipe sama yang punya sisa budget'}
-                            className="min-h-[28px] rounded-md border border-red-ink/40 bg-white px-2.5 text-xs font-semibold text-red-ink hover:bg-red-soft disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white"
-                        >
-                            Ambil dari project lain
-                        </button>
-                    )}
-                    {onTambah && (
-                        <button
-                            type="button"
-                            onClick={onTambah}
-                            className="min-h-[28px] rounded-md border border-red-ink/40 bg-white px-2.5 text-xs font-semibold text-red-ink hover:bg-red-soft"
-                        >
-                            + Tambah anggaran
-                        </button>
-                    )}
-                </div>
-            )}
         </div>
     );
+}
+
+// Dipanggil sebelum menyimpan. Kalau kebutuhan melebihi sisa budget, tampilkan dialog "Tetap lanjut / Batalkan".
+// Mengembalikan true kalau boleh lanjut menyimpan. `konfirmasi` berasal dari useDialog().
+export async function lanjutJikaMelebihi(konfirmasi, kebutuhan, sisa) {
+    if (!(kebutuhan > 0 && kebutuhan > sisa)) return true;
+
+    const sisaPositif = Math.max(sisa, 0);
+
+    return konfirmasi({
+        judul: 'Melebihi budget',
+        pesan:
+            `Kebutuhan Rp ${fmt(Math.round(kebutuhan))} melebihi sisa budget Rp ${fmt(Math.round(sisaPositif))}. ` +
+            `Kurang Rp ${fmt(Math.round(kebutuhan - sisaPositif))}.\n\nKalau dilanjutkan, sisa budget akan minus. Tetap lanjut?`,
+        ok: 'Tetap lanjut',
+        batal: 'Batalkan',
+        bahaya: true,
+    });
 }
 
 // Kebutuhan (IDR) satu atau banyak item form. Item REJECTED dan item yang sudah dipakai PO tidak dihitung.

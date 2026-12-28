@@ -80,9 +80,6 @@ Route::middleware(['auth', 'password.fresh'])->group(function () {
         Route::patch('/pr-item/{prItem}/status', [PurchaseRequestController::class, 'ubahStatusItem'])->name('pritem.status');
         Route::patch('/pr-item/{prItem}/reject', [PurchaseRequestController::class, 'rejectItem'])->name('pritem.reject');
         Route::delete('/pr-item/{prItem}', [PurchaseRequestController::class, 'hapusItem'])->name('pritem.destroy');
-        Route::post('/sub-project/{subProject}/anggaran', [SubProjectController::class, 'tambahAnggaran'])->name('subproject.anggaran');
-        Route::delete('/anggaran/{addition}', [SubProjectController::class, 'hapusAnggaran'])->name('subproject.anggaran.destroy');
-        Route::post('/sub-project/{subProject}/swap-item', [BudgetSwapController::class, 'item'])->name('subproject.swap.item');
         Route::post('/sub-project/{subProject}/swap-project', [BudgetSwapController::class, 'project'])->name('subproject.swap.project');
     });
 

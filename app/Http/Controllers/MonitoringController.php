@@ -157,7 +157,7 @@ class MonitoringController extends Controller
                     'project_id' => $sub->project_id,
                     'tanggal' => ($pr->pr_date ?? $pr->created_at)?->toDateString(),
                     'po_no' => null,
-                    'name' => $pr->description ?: ($pr->items->first()?->description ?: 'PR '.$pr->no),
+                    'name' => $pr->description ?: ($pr->items->last()?->description ?: 'PR '.$pr->no),
                     'pr_no' => $pr->no,
                     'pr_status' => $pr->status ?: 'PR RAISED',
                     'sow' => $pr->sow,
@@ -178,7 +178,7 @@ class MonitoringController extends Controller
                 ];
             });
 
-        return $dariPo->concat($tanpaPo)->sortBy('pr_id')->values();
+        return $dariPo->concat($tanpaPo)->sortByDesc(fn ($r) => [$r['pr_id'], $r['id'] ?? 0])->values();
     }
     private function poRows()
     {
@@ -250,6 +250,6 @@ class MonitoringController extends Controller
         $pr = $po->purchaseRequest;
 
         return $po->items->pluck('description')->filter()->implode(' / ')
-            ?: ($pr->items->first()?->description ?: ($pr->description ?: 'PO '.$po->po_no));
+            ?: ($pr->items->last()?->description ?: ($pr->description ?: 'PO '.$po->po_no));
     }
 }

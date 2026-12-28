@@ -71,12 +71,12 @@ class PurchaseRequest extends Model
 
     public function items()
     {
-        return $this->hasMany(PrItem::class);
+        return $this->hasMany(PrItem::class)->orderByDesc('id');
     }
 
     public function purchaseOrders()
     {
-        return $this->hasMany(PurchaseOrder::class);
+        return $this->hasMany(PurchaseOrder::class)->orderByDesc('id');
     }
 
     public function docRules(): array

@@ -44,7 +44,7 @@ export default function TombolEkspor({ judul, kolom, rows, info = '', onImpor = 
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-surface"
             >
                 <Ikon d="M12 3v12M7 10l5 5 5-5M5 21h14" />
-                {onImpor ? 'Ekspor / Impor' : 'Ekspor'}
+                {onImpor ? 'Unduh / Impor' : 'Unduh'}
                 <svg viewBox="0 0 24 24" className={`h-4 w-4 transition ${buka ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M6 9l6 6 6-6" />
                 </svg>

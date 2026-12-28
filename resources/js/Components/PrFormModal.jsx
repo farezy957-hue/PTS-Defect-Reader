@@ -1,7 +1,8 @@
+import { useDialog } from '@/Components/Dialog';
 import Modal from '@/Components/Modal';
 import { Field, FormActions, Section, input } from '@/Components/FormParts';
 import MoneyInput from '@/Components/MoneyInput';
-import PeringatanBudget, { hitungKebutuhan } from '@/Components/PeringatanBudget';
+import PeringatanBudget, { hitungKebutuhan, lanjutJikaMelebihi } from '@/Components/PeringatanBudget';
 import { CURRENCIES, PR_TYPES, STATUS_ITEM, daftarDokumen } from '@/lib/docs';
 import { angka, fmt } from '@/lib/format';
 import { useForm } from '@inertiajs/react';
@@ -20,8 +21,9 @@ const itemKosong = () => ({
 
 const totalItem = (it) => Number(it.qty || 0) * Number(it.price || 0);
 
-function Form({ subProjectId, sub, pr, onClose, onTambahAnggaran, onSwapBudget, adaSumberBudget }) {
+function Form({ subProjectId, sub, pr, onClose }) {
     const edit = !!pr;
+    const { konfirmasi } = useDialog();
     const { data, setData, post, patch, processing, errors } = useForm({
         no: pr?.no ?? '',
         type: pr?.type ?? '',
@@ -79,8 +81,9 @@ function Form({ subProjectId, sub, pr, onClose, onTambahAnggaran, onSwapBudget, 
         return k.length ? k.map((c) => `${c} ${fmt(m[c])}`).join(' + ') : '-';
     };
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
+        if (!(await lanjutJikaMelebihi(konfirmasi, tambahan, sisa))) return;
         const opts = { preserveScroll: true, onSuccess: onClose };
         if (edit) patch(route('pr.update', pr.id), opts);
         else post(route('pr.store', subProjectId), opts);
@@ -91,7 +94,6 @@ function Form({ subProjectId, sub, pr, onClose, onTambahAnggaran, onSwapBudget, 
     const lama = pr ? hitungKebutuhan(pr.items ?? [], sub?.usd_rate, dipakaiPo) : 0;
     const tambahan = hitungKebutuhan(data.items, sub?.usd_rate, dipakaiPo) - lama;
     const sisa = sub ? Number(sub.budget) - Number(sub.komit ?? 0) : Infinity;
-    const kelebihan = sub ? tambahan > 0 && tambahan > sisa : false;
 
     // Data PR boleh kosong (draft). Begitu salah satu terisi, type dan nomor PR jadi wajib.
     const dataPrTerisi = !!(data.type || data.no || data.sow);
@@ -284,16 +286,12 @@ function Form({ subProjectId, sub, pr, onClose, onTambahAnggaran, onSwapBudget, 
             <FormActions
                 onClose={onClose}
                 processing={processing}
-                disabled={kelebihan}
                 menempel={false}
                 atas={
                     <PeringatanBudget
                         kebutuhan={tambahan}
                         sisa={sisa}
                         pesanServer={errors.budget}
-                        onTambah={sub ? onTambahAnggaran : undefined}
-                        onAmbil={sub && onSwapBudget ? (k) => onSwapBudget(k) : undefined}
-                        ambilAktif={adaSumberBudget}
                     />
                 }
             />
@@ -301,11 +299,11 @@ function Form({ subProjectId, sub, pr, onClose, onTambahAnggaran, onSwapBudget, 
     );
 }
 
-export default function PrFormModal({ open, onClose, subProjectId, sub, pr, konteks, onTambahAnggaran, onSwapBudget, adaSumberBudget }) {
+export default function PrFormModal({ open, onClose, subProjectId, sub, pr, konteks }) {
     return (
-        <Modal open={open} onClose={onClose} title={pr ? 'Edit PR' : 'PR baru'}>
+        <Modal open={open} onClose={onClose} title={pr ? 'Edit PR' : 'PR '}>
             {konteks && <div className="mb-4 rounded-lg bg-surface px-3 py-2 text-xs text-mut">{konteks}</div>}
-            <Form subProjectId={subProjectId} sub={sub} pr={pr} onClose={onClose} onTambahAnggaran={onTambahAnggaran} onSwapBudget={onSwapBudget} adaSumberBudget={adaSumberBudget} />
+            <Form subProjectId={subProjectId} sub={sub} pr={pr} onClose={onClose} />
         </Modal>
     );
 }
