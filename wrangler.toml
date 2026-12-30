@@ -1,0 +1,8 @@
+name = "pts-defect-reader"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sistem-pr-po"
+database_id = "047a56eb-2d00-435b-89c3-e4ef12e9e2f6"
